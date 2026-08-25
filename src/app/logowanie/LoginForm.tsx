@@ -1,0 +1,10 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button, Field, Input } from "@/components/ui/primitives";
+
+export function LoginForm({ nextPath }: { nextPath?: string }) {
+  const [email, setEmail] = useState(""); const [name, setName] = useState(""); const [loading, setLoading] = useState(false); const [error, setError] = useState<string | null>(null); const router = useRouter();
+  async function login(loginEmail: string, loginName?: string) { setLoading(true); setError(null); try { const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: loginEmail, name: loginName }) }); if (!res.ok) { const data = await res.json().catch(() => ({})); setError(data.error ?? "Nie udało się zalogować."); return; } router.push(nextPath ?? "/"); router.refresh(); } finally { setLoading(false); } }
+  return <div className="border-t border-[var(--color-ink-200)] pt-6"><form onSubmit={(e) => { e.preventDefault(); if (email.trim()) login(email, name); }} className="space-y-5"><Field label="Imię (opcjonalnie)" htmlFor="name"><Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Marek" /></Field><Field label="Adres e-mail" htmlFor="email" hint="Logowanie bez hasła."><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ty@example.com" /></Field>{error ? <p className="text-sm text-[var(--color-negative-600)]">{error}</p> : null}<Button type="submit" disabled={loading} className="w-full sm:w-auto">{loading ? "Logowanie…" : "Wyślij link logowania"}</Button></form>{process.env.NODE_ENV !== "production" ? <div className="mt-8 border-t border-[var(--color-ink-100)] pt-5"><p className="eyebrow">Tryb developerski</p><p className="mt-2 text-sm text-[var(--color-ink-500)]">Lokalny skrót do konta moderatora.</p><Button variant="secondary" size="sm" className="mt-3 w-full sm:w-auto" onClick={() => login("moderator@twojparlament.pl", "Moderator")} disabled={loading}>Zaloguj jako moderator</Button></div> : null}</div>;
+}
