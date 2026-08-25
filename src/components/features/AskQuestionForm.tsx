@@ -27,7 +27,7 @@ type Draft = {
 };
 
 export function AskQuestionForm({ politician, viewer }: { politician: Politician; viewer?: Viewer }) {
-  const [topic, setTopic] = useState(QUESTION_TOPICS[0]!.slug);
+  const [topic, setTopic] = useState<string>(QUESTION_TOPICS[0]!.slug);
   const [content, setContent] = useState("");
   const [displayMode, setDisplayMode] = useState<AuthorDisplayMode>("first_name_initial");
   const [guestName, setGuestName] = useState("");
